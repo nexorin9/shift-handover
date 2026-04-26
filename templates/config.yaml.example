@@ -1,0 +1,29 @@
+# 护理交接班台账生成器配置文件
+# 复制此文件到项目根目录并重命名为 config.yaml
+
+# 台账存储路径（相对于项目根目录）
+storagePath: data/records.jsonl
+
+# 大屏标题
+dashboardTitle: 护理交接班台账
+
+# 大屏自动刷新间隔（毫秒）
+# 默认 30000ms = 30秒
+dashboardRefreshInterval: 30000
+
+# 科室列表
+departments:
+  - 内科
+  - 外科
+  - ICU
+  - 急诊
+  - 儿科
+  - 妇产科
+  - 骨科
+  - 神经科
+
+# 服务器端口（可选）
+serverPort: 8080
+
+# 日志级别（可选）：info | warn | error
+logLevel: info

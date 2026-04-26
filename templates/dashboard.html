@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>护理交接班台账 - 值班大屏</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* 响应式布局 - 支持大屏 TV 1920x1080 */
+    @media screen and (min-width: 1920px) {
+      body {
+        font-size: 18px;
+      }
+
+      .header {
+        padding: 30px 50px;
+      }
+
+      .header h1 {
+        font-size: 42px;
+      }
+
+      .stats-bar {
+        gap: 50px;
+      }
+
+      .stat-item {
+        padding: 15px 35px;
+      }
+
+      .stat-value {
+        font-size: 48px;
+      }
+
+      .stat-label {
+        font-size: 20px;
+        margin-top: 8px;
+      }
+
+      .main-container {
+        padding: 30px 50px;
+      }
+
+      .records-grid {
+        grid-template-columns: repeat(auto-fill, minmax(550px, 1fr));
+        gap: 30px;
+      }
+
+      .record-card {
+        padding: 30px;
+        border-radius: 16px;
+      }
+
+      .shift-info {
+        font-size: 26px;
+      }
+
+      .shift-badge {
+        padding: 6px 18px;
+        font-size: 16px;
+      }
+
+      .nurse-info {
+        font-size: 18px;
+        margin-top: 6px;
+      }
+
+      .confidence {
+        font-size: 16px;
+        padding: 6px 12px;
+      }
+
+      .section-title {
+        font-size: 20px;
+        margin-bottom: 14px;
+      }
+
+      .patient-item {
+        padding: 18px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+      }
+
+      .patient-id {
+        font-size: 22px;
+      }
+
+      .bed-number {
+        padding: 4px 12px;
+        font-size: 18px;
+      }
+
+      .status-tag {
+        padding: 6px 14px;
+        font-size: 16px;
+        border-radius: 14px;
+      }
+
+      .todo-item, .alert-item {
+        padding: 10px 0;
+        font-size: 18px;
+      }
+
+      .todo-checkbox {
+        width: 24px;
+        height: 24px;
+        margin-top: 4px;
+      }
+
+      .priority-badge {
+        font-size: 14px;
+        padding: 4px 10px;
+      }
+
+      .alert-item {
+        padding: 12px;
+        margin-top: 6px;
+      }
+
+      .refresh-info {
+        font-size: 16px;
+        padding: 16px;
+        margin-top: 30px;
+      }
+
+      .empty-state h3 {
+        font-size: 36px;
+      }
+
+      .no-data-message {
+        padding: 60px;
+        margin: 30px 0;
+      }
+
+      .no-data-message h3 {
+        font-size: 32px;
+        margin-bottom: 16px;
+      }
+
+      .no-data-message p {
+        font-size: 20px;
+      }
+    }
+
+    /* 平板适配 */
+    @media screen and (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+      }
+
+      .stats-bar {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .stat-item {
+        padding: 8px 15px;
+      }
+
+      .stat-value {
+        font-size: 24px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+      }
+
+      .records-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .record-card {
+        padding: 15px;
+      }
+    }
+
+    .header {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 30px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #00ff88;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #aaa;
+      margin-top: 4px;
+    }
+
+    .main-container {
+      padding: 20px 30px;
+    }
+
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+      gap: 20px;
+    }
+
+    .record-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 20px;
+      color: #333;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .record-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .shift-info {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .shift-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .shift-badge.morning { background: #fff3cd; color: #856404; }
+    .shift-badge.afternoon { background: #d4edda; color: #155724; }
+    .shift-badge.night { background: #cce5ff; color: #004085; }
+
+    .nurse-info {
+      font-size: 13px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .confidence {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #e9ecef;
+      color: #495057;
+    }
+
+    .patients-section {
+      margin-top: 15px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: #00d9ff;
+      border-radius: 2px;
+    }
+
+    .patient-item {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 4px solid #dee2e6;
+    }
+
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .patient-id {
+      font-weight: 600;
+      color: #1a1a2e;
+      font-size: 15px;
+    }
+
+    .bed-number {
+      background: #e9ecef;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #495057;
+    }
+
+    .status-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .status-tag {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* 状态颜色：发热=红色、稳定=绿色、特殊=黄色、观察=蓝色 */
+    .status-tag.stable { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+    .status-tag.fever { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+    .status-tag.observation { background: #cce5ff; color: #004085; border-left: 4px solid #17a2b8; }
+    .status-tag.special { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+    .status-tag.critical { background: #f8d7da; color: #721c24; border: 2px solid #dc3545; border-left: 4px solid #dc3545; }
+    .status-tag.post_operation { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+    .status-tag.consultation { background: #e2e3e5; color: #383d41; border-left: 4px solid #6c757d; }
+    .status-tag.isolation { background: #f8d7da; color: #721c24; border: 2px dashed #dc3545; border-left: 4px solid #dc3545; }
+    .status-tag.unknown { background: #dee2e6; color: #6c757d; border-left: 4px solid #adb5bd; }
+
+    /* 状态颜色图例 */
+    .status-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .status-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    .status-legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+
+    .status-legend-color.fever { background: #dc3545; }
+    .status-legend-color.stable { background: #28a745; }
+    .status-legend-color.special { background: #ffc107; }
+    .status-legend-color.observation { background: #17a2b8; }
+    .status-legend-color.critical { background: #dc3545; border: 2px solid #fff; }
+
+    .todos-list, .alerts-list {
+      margin-top: 8px;
+    }
+
+    .todo-item, .alert-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 13px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .todo-item:last-child, .alert-item:last-child {
+      border-bottom: none;
+    }
+
+    .todo-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #00d9ff;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .todo-checkbox.checked {
+      background: #00d9ff;
+      border-color: #00d9ff;
+    }
+
+    .todo-checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .todo-text {
+      flex: 1;
+    }
+
+    .todo-text.completed {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .todo-completed-time {
+      font-size: 11px;
+      color: #00d9ff;
+      margin-left: 8px;
+    }
+
+    .priority-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .priority-badge.urgent { background: #dc3545; color: white; }
+    .priority-badge.high { background: #fd7e14; color: white; }
+    .priority-badge.normal { background: #28a745; color: white; }
+    .priority-badge.low { background: #6c757d; color: white; }
+
+    .alert-item {
+      background: #fff3cd;
+      border-radius: 6px;
+      padding: 8px;
+      margin-top: 4px;
+    }
+
+    .alert-level-high { border-left: 4px solid #dc3545; background: #fff; }
+    .alert-level-medium { border-left: 4px solid #ffc107; background: #fff; }
+    .alert-level-low { border-left: 4px solid #17a2b8; background: #fff; }
+
+    .alert-text {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .time-condition {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #aaa;
+    }
+
+    .empty-state h3 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .refresh-info {
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      margin-top: 20px;
+      border-radius: 8px;
+    }
+
+    .refresh-controls {
+      margin-left: 15px;
+    }
+
+    .refresh-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #00d9ff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      margin: 0 3px;
+    }
+
+    .refresh-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .no-data-message {
+      text-align: center;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+
+    .no-data-message h3 {
+      color: #aaa;
+      margin-bottom: 10px;
+    }
+
+    .no-data-message p {
+      color: #666;
+      font-size: 14px;
+    }
+
+    /* 滚动动画 */
+    @keyframes scroll {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .auto-scroll {
+      animation: scroll 30s linear infinite;
+    }
+
+    .auto-scroll:hover {
+      animation-play-state: paused;
+    }
+
+    /* 闪烁动画 - 用于紧急状态 */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .blink {
+      animation: blink 1s ease-in-out infinite;
+    }
+
+    /* 待办项勾选高亮效果 */
+    .todo-item.completed-highlight {
+      background: rgba(0, 217, 255, 0.1);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin: -6px -8px;
+      transition: background 0.3s ease;
+    }
+
+    /* 科室Tab样式 */
+    .department-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .department-tab {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .department-tab:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .department-tab.active {
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      border-color: transparent;
+      color: #1a1a2e;
+      font-weight: 600;
+    }
+
+    .department-tab .tab-count {
+      margin-left: 6px;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .department-tab.active .tab-count {
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .department-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    /* 科室统计栏 */
+    .department-stats {
+      display: flex;
+      gap: 15px;
+      margin-left: auto;
+    }
+
+    .dept-stat-item {
+      text-align: center;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+    }
+
+    .dept-stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #00ff88;
+    }
+
+    .dept-stat-label {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 id="dashboardTitle">护理交接班台账</h1>
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-value" id="patientCount">0</div>
+        <div class="stat-label">患者总数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="todoCount">0</div>
+        <div class="stat-label">待办事项</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="alertCount">0</div>
+        <div class="stat-label">注意事项</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="departmentCount">0</div>
+        <div class="stat-label">涉及科室</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <!-- 科室Tab切换 -->
+    <div class="department-tabs" id="departmentTabs">
+      <div class="department-tab active" data-department="all" onclick="filterByDepartment('all')">
+        全部<span class="tab-count" id="allCount">0</span>
+      </div>
+    </div>
+
+    <!-- 状态颜色图例 -->
+    <div class="status-legend" id="statusLegend">
+      <div class="status-legend-item">
+        <div class="status-legend-color fever"></div>
+        <span>发热</span>
+      </div>
+      <div class="status-legend-item">
+        <div class="status-legend-color stable"></div>
+        <span>稳定</span>
+      </div>
+      <div class="status-legend-item">
+        <div class="status-legend-color special"></div>
+        <span>特殊</span>
+      </div>
+      <div class="status-legend-item">
+        <div class="status-legend-color observation"></div>
+        <span>观察中</span>
+      </div>
+      <div class="status-legend-item">
+        <div class="status-legend-color critical"></div>
+        <span>危重</span>
+      </div>
+    </div>
+
+    <div id="recordsContainer" class="records-grid">
+      <div class="no-data-message">
+        <h3>暂无台账数据</h3>
+        <p>请先通过 CLI 转写交接班音频生成台账记录</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="refresh-info" id="refreshInfo">
+    最后更新: <span id="lastUpdateTime">--</span> | 自动刷新间隔: <span id="refreshInterval">30</span>秒
+    <span class="refresh-controls">
+      <button class="refresh-btn" onclick="setRefreshInterval(15)">15秒</button>
+      <button class="refresh-btn" onclick="setRefreshInterval(30)">30秒</button>
+      <button class="refresh-btn" onclick="setRefreshInterval(60)">60秒</button>
+      <button class="refresh-btn" onclick="manualRefresh()">立即刷新</button>
+    </span>
+  </div>
+
+  <script>
+    // 状态颜色映射
+    const STATUS_COLORS = {
+      'stable': '#28a745',
+      'fever': '#dc3545',
+      'observation': '#17a2b8',
+      'special': '#ffc107',
+      'critical': '#dc3545',
+      'post_operation': '#ffc107',
+      'consultation': '#6c757d',
+      'isolation': '#dc3545',
+      'unknown': '#dee2e6'
+    };
+
+    // 班次类型映射
+    const SHIFT_LABELS = {
+      'morning': '早班',
+      'afternoon': '中班',
+      'night': '夜班'
+    };
+
+    // 全局台账数据
+    let handoverRecords = [];
+    let refreshInterval = 30;
+    let refreshTimer = null;
+    let selectedDepartment = 'all';
+    let departmentRecordCounts = {};
+
+    /**
+     * 初始化大屏
+     */
+    async function initDashboard() {
+      await loadRecords();
+      renderDepartmentTabs();
+      updateStats();
+      setupAutoRefresh();
+    }
+
+    /**
+     * 设置自动刷新
+     */
+    function setupAutoRefresh() {
+      if (refreshTimer) {
+        clearInterval(refreshTimer);
+      }
+      refreshTimer = setInterval(async () => {
+        await loadRecords();
+        updateStats();
+      }, refreshInterval * 1000);
+    }
+
+    /**
+     * 手动刷新
+     */
+    async function manualRefresh() {
+      await loadRecords();
+      renderDepartmentTabs();
+      updateStats();
+    }
+
+    /**
+     * 从API加载台账记录
+     */
+    async function loadRecords() {
+      try {
+        const response = await fetch('/api/records');
+        if (response.ok) {
+          handoverRecords = await response.json();
+          renderRecords();
+          updateLastRefreshTime();
+        }
+      } catch (e) {
+        console.error('加载台账失败:', e);
+      }
+    }
+
+    /**
+     * 更新统计数据
+     */
+    function updateStats() {
+      let totalPatients = 0;
+      let totalTodos = 0;
+      let totalAlerts = 0;
+      const departments = new Set();
+
+      handoverRecords.forEach(record => {
+        // 统计科室
+        if (record.department) {
+          departments.add(record.department);
+        }
+        record.patients?.forEach(patient => {
+          if (patient.department) {
+            departments.add(patient.department);
+          }
+          totalPatients += 1;
+          totalTodos += patient.todos?.length || 0;
+          totalAlerts += patient.alerts?.length || 0;
+        });
+      });
+
+      document.getElementById('patientCount').textContent = totalPatients;
+      document.getElementById('todoCount').textContent = totalTodos;
+      document.getElementById('alertCount').textContent = totalAlerts;
+      document.getElementById('departmentCount').textContent = departments.size;
+
+      // 更新科室Tab计数
+      updateDepartmentTabCounts();
+    }
+
+    /**
+     * 计算各科室的记录数量
+     */
+    function calculateDepartmentCounts() {
+      const counts = { all: handoverRecords.length };
+      handoverRecords.forEach(record => {
+        const dept = record.department || '未分类';
+        counts[dept] = (counts[dept] || 0) + 1;
+        record.patients?.forEach(patient => {
+          const patientDept = patient.department || dept;
+          counts[patientDept] = (counts[patientDept] || 0) + 1;
+        });
+      });
+      departmentRecordCounts = counts;
+    }
+
+    /**
+     * 更新科室Tab计数
+     */
+    function updateDepartmentTabCounts() {
+      calculateDepartmentCounts();
+      document.getElementById('allCount').textContent = departmentRecordCounts.all || 0;
+
+      // 更新其他tab的计数
+      document.querySelectorAll('.department-tab[data-department]').forEach(tab => {
+        const dept = tab.getAttribute('data-department');
+        if (dept !== 'all') {
+          const countSpan = tab.querySelector('.tab-count');
+          if (countSpan) {
+            countSpan.textContent = departmentRecordCounts[dept] || 0;
+          }
+        }
+      });
+    }
+
+    /**
+     * 渲染科室Tab
+     */
+    function renderDepartmentTabs() {
+      const tabsContainer = document.getElementById('departmentTabs');
+      const departments = new Set();
+
+      // 收集所有科室
+      handoverRecords.forEach(record => {
+        if (record.department) {
+          departments.add(record.department);
+        }
+        record.patients?.forEach(patient => {
+          if (patient.department) {
+            departments.add(patient.department);
+          }
+        });
+      });
+
+      // 按字母排序
+      const sortedDepts = Array.from(departments).sort();
+
+      // 生成Tab HTML
+      let tabsHtml = `
+        <div class="department-tab ${selectedDepartment === 'all' ? 'active' : ''}" data-department="all" onclick="filterByDepartment('all')">
+          全部<span class="tab-count" id="allCount">${departmentRecordCounts.all || 0}</span>
+        </div>
+      `;
+
+      sortedDepts.forEach(dept => {
+        const isActive = selectedDepartment === dept ? 'active' : '';
+        const count = departmentRecordCounts[dept] || 0;
+        tabsHtml += `
+          <div class="department-tab ${isActive}" data-department="${escapeHtml(dept)}" onclick="filterByDepartment('${escapeHtml(dept)}')">
+            ${escapeHtml(dept)}<span class="tab-count">${count}</span>
+          </div>
+        `;
+      });
+
+      // 添加"未分类"tab（如果有记录没有科室）
+      const unclassifiedCount = handoverRecords.filter(r => !r.department && (!r.patients || r.patients.every(p => !p.department))).length;
+      if (unclassifiedCount > 0) {
+        const isActive = selectedDepartment === 'unclassified' ? 'active' : '';
+        tabsHtml += `
+          <div class="department-tab ${isActive}" data-department="unclassified" onclick="filterByDepartment('unclassified')">
+            未分类<span class="tab-count">${unclassifiedCount}</span>
+          </div>
+        `;
+      }
+
+      tabsContainer.innerHTML = tabsHtml;
+    }
+
+    /**
+     * 按科室筛选
+     */
+    function filterByDepartment(department) {
+      selectedDepartment = department;
+
+      // 更新tab样式
+      document.querySelectorAll('.department-tab').forEach(tab => {
+        if (tab.getAttribute('data-department') === department) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+
+      // 重新渲染记录
+      renderRecords();
+    }
+
+    /**
+     * 获取筛选后的记录
+     */
+    function getFilteredRecords() {
+      if (selectedDepartment === 'all') {
+        return handoverRecords;
+      }
+
+      if (selectedDepartment === 'unclassified') {
+        return handoverRecords.filter(record =>
+          !record.department && (!record.patients || record.patients.every(p => !p.department))
+        );
+      }
+
+      return handoverRecords.filter(record => {
+        if (record.department === selectedDepartment) {
+          return true;
+        }
+        return record.patients?.some(p => p.department === selectedDepartment);
+      });
+    }
+
+    /**
+     * 更新最后刷新时间
+     */
+    function updateLastRefreshTime() {
+      const now = new Date();
+      const timeStr = now.toLocaleString('zh-CN');
+      document.getElementById('lastUpdateTime').textContent = timeStr;
+    }
+
+    /**
+     * 渲染所有台账记录
+     */
+    function renderRecords() {
+      const container = document.getElementById('recordsContainer');
+      const filteredRecords = getFilteredRecords();
+
+      if (!filteredRecords || filteredRecords.length === 0) {
+        container.innerHTML = `
+          <div class="no-data-message">
+            <h3>暂无台账数据</h3>
+            <p>请先通过 CLI 转写交接班音频生成台账记录</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredRecords.map(record => renderCard(record)).join('');
+      attachTodoListeners();
+      restoreTodoState();
+    }
+
+    /**
+     * 渲染单条台账卡片
+     */
+    function renderCard(record) {
+      const shiftLabel = SHIFT_LABELS[record.shiftType] || record.shiftType;
+      const nurses = [];
+      if (record.handoverNurse) nurses.push(`交班: ${record.handoverNurse}`);
+      if (record.receiverNurse) nurses.push(`接班: ${record.receiverNurse}`);
+      const nurseInfo = nurses.length > 0 ? nurses.join(' | ') : '';
+      const confidence = Math.round((record.confidence || 0) * 100);
+      const department = record.department || (record.patients && record.patients[0]?.department);
+
+      const patientsHtml = (record.patients || []).map(patient => renderPatient(patient)).join('');
+
+      return `
+        <div class="record-card" data-record-id="${record.id}" data-department="${escapeHtml(department || '')}">
+          <div class="record-header">
+            <div>
+              ${department ? `<div class="department-badge">${escapeHtml(department)}</div>` : ''}
+              <div class="shift-info">
+                ${record.shiftDate || new Date().toLocaleDateString()}
+                <span class="shift-badge ${record.shiftType}">${shiftLabel}</span>
+              </div>
+              ${nurseInfo ? `<div class="nurse-info">${nurseInfo}</div>` : ''}
+            </div>
+            <div class="confidence" title="置信度">置信度: ${confidence}%</div>
+          </div>
+          <div class="patients-section">
+            <div class="section-title">患者信息</div>
+            ${patientsHtml || '<div style="color:#999;font-size:13px;">暂无患者信息</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 渲染患者信息
+     */
+    function renderPatient(patient) {
+      const statusTags = (patient.status || []).map(s =>
+        `<span class="status-tag ${s}">${getStatusLabel(s)}</span>`
+      ).join('');
+
+      const todosHtml = (patient.todos || []).map((todo, idx) => renderTodo(todo, idx)).join('');
+      const alertsHtml = (patient.alerts || []).map(alert => renderAlert(alert)).join('');
+
+      return `
+        <div class="patient-item">
+          <div class="patient-header">
+            <span class="patient-id">${patient.patientId || '未知患者'}</span>
+            <span class="bed-number">${patient.bedNumber || '未分床'}</span>
+          </div>
+          ${statusTags ? `<div class="status-tags">${statusTags}</div>` : ''}
+          ${todosHtml ? `<div class="todos-list"><div class="section-title">待办事项</div>${todosHtml}</div>` : ''}
+          ${alertsHtml ? `<div class="alerts-list"><div class="section-title">注意事项</div>${alertsHtml}</div>` : ''}
+        </div>
+      `;
+    }
+
+    /**
+     * 渲染待办事项
+     */
+    function renderTodo(todo, index) {
+      const todoId = `todo_${Date.now()}_${index}`;
+      const priorityClass = todo.priority || 'normal';
+      const priorityLabel = getPriorityLabel(todo.priority);
+
+      return `
+        <div class="todo-item" data-todo-id="${todoId}">
+          <div class="todo-checkbox" data-todo-id="${todoId}" data-todo-index="${index}"></div>
+          <div class="todo-text">${escapeHtml(todo.description || '')}</div>
+          <span class="priority-badge ${priorityClass}">${priorityLabel}</span>
+        </div>
+      `;
+    }
+
+    /**
+     * 渲染注意事项
+     */
+    function renderAlert(alert) {
+      const levelClass = `alert-level-${alert.level || 'medium'}`;
+      return `
+        <div class="alert-item ${levelClass}">
+          <div class="alert-text">${escapeHtml(alert.description || '')}</div>
+          ${alert.timeCondition ? `<div class="time-condition">⏰ ${escapeHtml(alert.timeCondition)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    /**
+     * 获取状态中文标签
+     */
+    function getStatusLabel(status) {
+      const labels = {
+        'stable': '稳定',
+        'fever': '发热',
+        'observation': '观察中',
+        'special': '特殊',
+        'critical': '危重',
+        'post_operation': '术后',
+        'consultation': '会诊中',
+        'isolation': '隔离',
+        'unknown': '未知'
+      };
+      return labels[status] || status;
+    }
+
+    /**
+     * 获取优先级中文标签
+     */
+    function getPriorityLabel(priority) {
+      const labels = {
+        'urgent': '紧急',
+        'high': '高',
+        'normal': '普通',
+        'low': '低'
+      };
+      return labels[priority] || '普通';
+    }
+
+    /**
+     * HTML转义
+     */
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    /**
+     * 为待办事项绑定点击事件
+     */
+    function attachTodoListeners() {
+      document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('click', function() {
+          const todoId = this.getAttribute('data-todo-id');
+          const todoItem = this.closest('.todo-item');
+          const todoText = todoItem.querySelector('.todo-text');
+
+          this.classList.toggle('checked');
+          todoText.classList.toggle('completed');
+          todoItem.classList.toggle('completed-highlight');
+
+          // 记录完成时间
+          if (this.classList.contains('checked')) {
+            const completedTime = new Date().toLocaleString('zh-CN');
+            let timeLabel = todoItem.querySelector('.todo-completed-time');
+            if (!timeLabel) {
+              timeLabel = document.createElement('span');
+              timeLabel.className = 'todo-completed-time';
+              todoText.after(timeLabel);
+            }
+            timeLabel.textContent = `完成于 ${completedTime}`;
+          }
+
+          // 保存到 localStorage
+          saveTodoState();
+        });
+      });
+    }
+
+    /**
+     * 保存待办勾选状态到 localStorage
+     */
+    function saveTodoState() {
+      const states = {};
+      document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+        const todoId = checkbox.getAttribute('data-todo-id');
+        states[todoId] = {
+          checked: checkbox.classList.contains('checked'),
+          completedTime: checkbox.classList.contains('checked') ? new Date().toISOString() : null
+        };
+      });
+      localStorage.setItem('todoStates', JSON.stringify(states));
+    }
+
+    /**
+     * 从 localStorage 恢复待办状态
+     */
+    function restoreTodoState() {
+      const savedStates = JSON.parse(localStorage.getItem('todoStates') || '{}');
+      document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+        const todoId = checkbox.getAttribute('data-todo-id');
+        if (savedStates[todoId] && savedStates[todoId].checked) {
+          checkbox.classList.add('checked');
+          const todoItem = checkbox.closest('.todo-item');
+          const todoText = todoItem.querySelector('.todo-text');
+          todoText.classList.add('completed');
+          todoItem.classList.add('completed-highlight');
+
+          // 恢复完成时间
+          const completedTime = new Date(savedStates[todoId].completedTime).toLocaleString('zh-CN');
+          let timeLabel = todoItem.querySelector('.todo-completed-time');
+          if (!timeLabel) {
+            timeLabel = document.createElement('span');
+            timeLabel.className = 'todo-completed-time';
+            todoText.after(timeLabel);
+          }
+          timeLabel.textContent = `完成于 ${completedTime}`;
+        }
+      });
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard();
+    });
+
+    // 暴露 appendRecord 方法供外部调用
+    window.appendRecord = function(record) {
+      handoverRecords.unshift(record);
+      renderDepartmentTabs();
+      renderRecords();
+      updateStats();
+    };
+
+    // 暴露更新刷新间隔的方法
+    window.setRefreshInterval = function(seconds) {
+      refreshInterval = seconds;
+      document.getElementById('refreshInterval').textContent = seconds;
+      setupAutoRefresh();
+    };
+
+    // 暴露手动刷新方法
+    window.manualRefresh = manualRefresh;
+
+    // 暴露更新标题的方法
+    window.setDashboardTitle = function(title) {
+      document.getElementById('dashboardTitle').textContent = title;
+    };
+  </script>
+</body>
+</html>

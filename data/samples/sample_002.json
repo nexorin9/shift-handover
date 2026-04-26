@@ -1,0 +1,48 @@
+{
+  "description": "会诊患者，1个患者，多待办事项",
+  "rawText": "ICU交班，我是值班护士王芳。25床刘阿姨，住院号20240188，床号25，目前是消化科会诊过来的病人，诊断是急性胰腺炎。这个病人现在身上有中心静脉置管，还插了胃管，昨晚胃管引流出咖啡色液体大概200毫升，今天上午引流液变淡了，颜色浅一些，要继续观察有没有再出血。血滤现在暂时停了，因为肌酐降了一些。今天有几个事要交：第一个，心电监护要继续盯着，血氧饱和度不能低于93；第二个，下午三点消化科还要再来会诊，要准备好病历资料；第三个，静脉营养液输完了记得换下一个，250毫升的。还有就是注意血糖，这病人血糖最高到过18，今天打胰岛素泵，基础率是4个单位每小时。这个病人暂时不能吃东西，禁食水。以上就是25床的情况。",
+  "expectedOutput": {
+    "patients": [
+      {
+        "patientId": "20240188",
+        "bedNumber": "25",
+        "status": ["critical", "consultation"],
+        "todos": [
+          {
+            "description": "心电监护继续，血氧不低于93",
+            "priority": "high",
+            "completed": false
+          },
+          {
+            "description": "下午三点消化科会诊，准备病历资料",
+            "priority": "urgent",
+            "completed": false
+          },
+          {
+            "description": "静脉营养液输完后更换250毫升",
+            "priority": "normal",
+            "completed": false
+          },
+          {
+            "description": "监测血糖，胰岛素泵基础率4单位/小时",
+            "priority": "high",
+            "completed": false
+          }
+        ],
+        "alerts": [
+          {
+            "description": "胃管引流咖啡色液体，需观察再出血",
+            "level": "high",
+            "context": "引流液200ml，颜色有变化"
+          },
+          {
+            "description": "禁食水",
+            "level": "medium",
+            "context": "急性胰腺炎"
+          }
+        ]
+      }
+    ],
+    "notes": "消化科会诊患者，急性胰腺炎，禁食，中心静脉置管+胃管，血滤暂停，有再出血风险"
+  }
+}

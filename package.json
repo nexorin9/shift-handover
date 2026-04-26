@@ -1,0 +1,42 @@
+{
+  "name": "shift-handover",
+  "version": "1.0.0",
+  "description": "输入护士交接班语音，输出结构化台账 JSON + 值班大屏 HTML，解决交接班信息散落、记录补写耗时的问题。",
+  "main": "index.js",
+  "bin": {
+    "shift-handover": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "esbuild bin/cli.ts --bundle --platform=node --outfile=dist/cli.js --format=cjs --external:nodejieba --external:nodejieba/* --sourcemap",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/cli.js",
+    "dev": "ts-node bin/cli.ts",
+    "test": "jest --passWithNoTests",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.6.0",
+    "@types/uuid": "^10.0.0",
+    "@types/ws": "^8.18.1",
+    "esbuild": "^0.28.0",
+    "jest": "^30.3.0",
+    "ts-jest": "^29.4.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "commander": "^14.0.3",
+    "dotenv": "^17.4.2",
+    "nodejieba": "^3.5.8",
+    "openai": "^6.34.0",
+    "uuid": "^14.0.0",
+    "ws": "^8.20.0",
+    "yaml": "^2.8.3"
+  }
+}

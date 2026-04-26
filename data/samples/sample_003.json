@@ -1,0 +1,96 @@
+{
+  "description": "紧急情况，3个患者，有注意事项",
+  "rawText": "急诊科紧急交班，我是值班护士张红，现在紧急交几个病人。第一个，3床李大爷，住院号20240201，床号3，这个病人是昨晚心梗进来的，现在胸痛缓解了，但是还要注意，心电监护要看紧，床旁备好除颤仪，今天上午心内科还要来评估要不要放支架，这是最紧急的，要盯住。第二个，7床王师傅，住院号20240205，床号7，血压很高，180几，吃了两种降压药也压不下来，现在头痛得厉害，要密切观察神志，神经内科也看了，要排除脑出血，明天做CT。第三个，15床赵大妈，住院号20240208，床号15，这个病人是摔的，股骨颈骨折，昨天下午做了手术，今天要盯着切口有没有渗血，还有要防下肢静脉血栓，不能让她乱动。这三个病人都要注意，一个都不能出事。还有15床要记每小时巡视，特殊情况随时叫我。好了就这样。",
+  "expectedOutput": {
+    "patients": [
+      {
+        "patientId": "20240201",
+        "bedNumber": "3",
+        "status": ["critical"],
+        "todos": [
+          {
+            "description": "心电监护严密监测",
+            "priority": "urgent",
+            "completed": false
+          },
+          {
+            "description": "床旁备好除颤仪",
+            "priority": "urgent",
+            "completed": false
+          },
+          {
+            "description": "上午心内科评估支架手术",
+            "priority": "high",
+            "completed": false
+          }
+        ],
+        "alerts": [
+          {
+            "description": "心肌梗死，病情危重",
+            "level": "high",
+            "context": "昨晚入院，胸痛缓解但仍需密切监测"
+          }
+        ]
+      },
+      {
+        "patientId": "20240205",
+        "bedNumber": "7",
+        "status": ["observation"],
+        "todos": [
+          {
+            "description": "密切观察神志变化",
+            "priority": "high",
+            "completed": false
+          },
+          {
+            "description": "明天CT排除脑出血",
+            "priority": "normal",
+            "completed": false
+          }
+        ],
+        "alerts": [
+          {
+            "description": "血压居高不下，常规降压药无效",
+            "level": "high",
+            "context": "血压180+，头痛剧烈"
+          }
+        ]
+      },
+      {
+        "patientId": "20240208",
+        "bedNumber": "15",
+        "status": ["post_operation"],
+        "todos": [
+          {
+            "description": "观察切口渗血情况",
+            "priority": "high",
+            "completed": false
+          },
+          {
+            "description": "预防下肢静脉血栓",
+            "priority": "high",
+            "completed": false
+          },
+          {
+            "description": "禁止随意活动",
+            "priority": "normal",
+            "completed": false
+          },
+          {
+            "description": "每小时巡视",
+            "priority": "high",
+            "completed": false
+          }
+        ],
+        "alerts": [
+          {
+            "description": "股骨颈骨折术后，防跌倒",
+            "level": "medium",
+            "context": "手术后第一天"
+          }
+        ]
+      }
+    ],
+    "notes": "急诊科3床心梗、7床高血压危象、15床骨折术后，均为高危患者，需严密监护"
+  }
+}
